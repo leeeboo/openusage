@@ -73,6 +73,11 @@ extension Provider {
                 metric("chat", "Chat", kind: .count, limit: 0, export: .init("chat", unit: "percent")),
                 metric("completions", "Completions", kind: .count, limit: 0, export: .init("completions", unit: "percent"))
             ]
+        case .deepseek:
+            [
+                metric("balance", "Balance", valueWord: "left",
+                       export: .init("balance", kind: .balance, unit: "cny", source: .value(kind: .dollars)))
+            ]
         case .devin:
             [
                 percent("daily", "Daily", metricLabel: "Daily quota"),

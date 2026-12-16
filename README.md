@@ -39,6 +39,7 @@ The app updates itself with signed, notarized [Sparkle](docs/updates.md) updates
 - **[Antigravity](docs/providers.md#antigravity)**: Gemini, Argon, and Claude/GPT limits via `agy` 1.5.22 or later.
   Manual refreshes reuse each account's private CLI profile.
 - **[Copilot](docs/providers.md#copilot)**: credits, extra usage, chat, completions, organization billing, GitHub Enterprise on GHE.com
+- **[DeepSeek](docs/providers.md#deepseek)**: API balance
 - **[Devin](docs/providers.md#devin)**: daily and weekly quota, extra usage
 - **[Grok](docs/providers.md#grok)**: weekly limit, extra usage
 - **[Muse Code](docs/providers.md#muse-code)**: session, weekly

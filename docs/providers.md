@@ -15,6 +15,7 @@ How each provider signs in and what its card shows.
 | Antigravity | Google through the Antigravity CLI | Gemini 5h, Gemini Weekly, Argon Weekly, Other 5h, Other Weekly |
 | Copilot | Device code (GitHub or GHE.com) | Credits, Extra Usage, Chat, Completions |
 | Copilot organization | Organization and token | Org Credits, Org Spend |
+| DeepSeek | API key | Balance |
 | Devin | Browser (devin.ai) | Daily, Weekly, Extra Usage |
 | Grok | Device code (xAI) | Weekly, Extra Usage |
 | Muse Code | Device code (Meta) | Session, Weekly |
@@ -154,6 +155,13 @@ To see an organization's billing, add it as its own account. Choose Copilot, the
 Billing**, and enter the organization and a token from an owner or billing manager. The card shows
 **Org Credits** (AI credits the organization used this month) and **Org Spend** (dollars billed
 beyond the included pool).
+
+## DeepSeek
+
+- Paste an API key from [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys).
+- **Balance** is the account's total balance (granted plus topped up), in the currency DeepSeek reports,
+  such as CNY. An account holding more than one currency shows each. It has no bar.
+- The right-click menu adds a **Top Up** link.
 
 ## Devin
 
