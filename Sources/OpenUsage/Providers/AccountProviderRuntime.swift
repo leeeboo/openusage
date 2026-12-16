@@ -173,6 +173,7 @@ final class AccountProviderRuntime: ProviderRuntime {
             case .amp: try await refreshAmp(credential)
             case .antigravity: try await refreshAntigravity(credential)
             case .copilot: try await refreshCopilot(credential)
+            case .deepseek: try await refreshDeepSeek(credential)
             case .devin: try await refreshDevin(credential)
             case .grok: try await refreshGrok(credential)
             case .muse: try await refreshMuse(credential)
@@ -380,6 +381,13 @@ final class AccountProviderRuntime: ProviderRuntime {
             planRead.record(plan, at: now())
         }
         return ProviderUsage(plan: planRead.value, lines: lines)
+    }
+
+    private func refreshDeepSeek(_ credential: AccountCredential) async throws -> ProviderUsage {
+        guard case .apiKey(let key) = credential else { throw ProviderError.invalidResponse }
+        let balance = try await DeepSeekUsageClient(http: http).fetchBalance(apiKey: key)
+        try ProviderError.requireSuccess(balance, kind: .deepseek)
+        return try DeepSeekUsageMapper.map(balance.body)
     }
 
     private func refreshZAI(_ credential: AccountCredential) async throws -> ProviderUsage {

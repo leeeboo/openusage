@@ -3712,6 +3712,16 @@
         }
       }
     },
+    "Top Up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充值"
+          }
+        }
+      }
+    },
     "Total Usage" : {
       "localizations" : {
         "zh-Hans" : {

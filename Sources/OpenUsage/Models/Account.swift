@@ -14,6 +14,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case amp
     case antigravity
     case copilot
+    case deepseek
     case devin
     case grok
     case muse
@@ -32,6 +33,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .amp: "Amp"
         case .antigravity: "Antigravity"
         case .copilot: "Copilot"
+        case .deepseek: "DeepSeek"
         case .devin: "Devin"
         case .grok: "Grok"
         case .muse: "Muse Code"
@@ -75,6 +77,9 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .antigravity: []
         case .copilot: [.init(label: "Status Page", url: URL(string: "https://www.githubstatus.com/")!),
                         .init(label: "Usage Dashboard", url: URL(string: "https://github.com/settings/billing")!)]
+        case .deepseek: [.init(label: "Status Page", url: URL(string: "https://status.deepseek.com/")!),
+                         .init(label: "Usage Dashboard", url: URL(string: "https://platform.deepseek.com/usage")!),
+                         .init(label: "Top Up", url: URL(string: "https://platform.deepseek.com/top_up")!)]
         case .devin: [.init(label: "Usage Dashboard", url: URL(string: "https://app.devin.ai/settings/plans")!)]
         case .grok: [.init(label: "Usage Dashboard", url: URL(string: "https://grok.com/?_s=usage")!)]
         case .muse: [.init(label: "Usage Dashboard", url: URL(string: "https://dev.meta.ai/usage")!)]
@@ -94,6 +99,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         switch self {
         case .claude, .codex, .cursor, .amp, .antigravity, .devin, .grok, .muse: [.oauth]
         case .copilot: [.oauth, .organizationToken]
+        case .deepseek: [.apiKey(keyPage: URL(string: "https://platform.deepseek.com/api_keys")!)]
         case .ollama: [.apiKey(keyPage: URL(string: "https://ollama.com/settings/keys")!)]
         case .opencodeGo: [.oauth, .apiKey(keyPage: URL(string: "https://opencode.ai/console")!)]
         case .openrouter: [.apiKey(keyPage: URL(string: "https://openrouter.ai/settings/management-keys")!)]

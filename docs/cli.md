@@ -102,6 +102,7 @@ account's right-click menu.
 | Antigravity | `antigravity` | `geminiSession`, `geminiWeekly`, `argonWeekly`, `nonGeminiSession`, `nonGeminiWeekly` |
 | Copilot | `copilot` | `premiumCredits`, `extraUsage`, `chat`, `completions` |
 | Copilot organization | `copilot` | `orgCredits`, `orgSpend` |
+| DeepSeek | `deepseek` | `balance` |
 | Devin | `devin` | `daily`, `weekly`, `extraUsageBalance` |
 | Grok | `grok` | `weekly` |
 | Muse Code | `muse` | `session`, `weekly` |
