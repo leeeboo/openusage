@@ -13,6 +13,7 @@ How each provider signs in and what its card shows.
 | Grok Build | Browser (cursor.com) | Total Usage, Build Models, Other Models, Extra Usage, Grok Bot, Requests, Credits, Today, Yesterday, Last 30 Days |
 | Amp | Device code (Amp) | Agent Usage, Orb Hours, Amp Free, Credits |
 | Antigravity | Google through the Antigravity CLI | Gemini 5h, Gemini Weekly, Argon Weekly, Other 5h, Other Weekly |
+| Capy | Read-only API key | Credits, Reviews, Minutes, Today, Yesterday, Last 30 Days |
 | Copilot | Device code (GitHub or GHE.com) | Credits, Extra Usage, Chat, Completions |
 | Copilot organization | Organization and token | Org Credits, Org Spend |
 | DeepSeek | API key | Balance |
@@ -22,6 +23,7 @@ How each provider signs in and what its card shows.
 | Ollama | API key | Session, Weekly, Monthly, Extra Usage, Today, Yesterday, Last 30 Days, Requests |
 | OpenCode | Device code (OpenCode Console) or Go API key | Session, Weekly, Monthly |
 | OpenRouter | Management API key, or a standard API key | Balance, Today, Yesterday, This Week, This Month, Prior 30 Days, Key Limit, Budget, Free Requests |
+| Vercel | Device code (Vercel), or an AI Gateway API key | Session, Monthly, Extra Usage |
 | Z.ai | API key | Session, Weekly, Web Searches, Limit Resets |
 
 ## What you grant
@@ -41,6 +43,7 @@ except for Claude, which asks for today's scopes and falls back to the old ones 
 | Devin | none | The same sign-in the Devin CLI uses, so the session token it returns can do what the CLI can. OpenUsage only reads your quota with it. |
 | Grok | `openid email offline_access grok-cli:access` | OpenUsage doesn't ask for `api:access`, which would let the token run Grok models. |
 | OpenCode Console | none | The same device sign-in the OpenCode CLI uses to connect a Console account, scoped to the workspace you pick. |
+| Vercel | `openid offline_access` | The same device sign-in fx, Vercel's coding agent, uses. OpenUsage reads your team list, default team and AI Gateway credits to find a Token Pass. |
 | Muse Code | none | Meta's device sign-in takes no scopes. The usage read also returns the account's Model API key, which OpenUsage never reads or stores. |
 
 A narrower grant applies the next time you add an account. To get it for an existing account, remove
@@ -130,15 +133,33 @@ How the history is read:
 
 - [Install Google's Antigravity CLI](https://antigravity.google/docs/cli/getting-started)
   (`agy` 1.5.22 or later). OpenUsage checks `~/.local/bin`, `/opt/homebrew/bin`, and `/usr/local/bin`.
+  For mise installs, it then checks `~/.local/share/mise/installs/antigravity-cli/global/agy`
+  followed by `~/.local/share/mise/installs/antigravity-cli/latest/agy`. It skips the mise shim.
 - Choose **Antigravity** in Accounts, sign in with Google, and paste the code into OpenUsage.
   If the browser stays closed, choose **Open Browser** or **Copy Link**.
 - Each account gets a private CLI profile. The CLI's `cli.log` link can stay in place between
-  refreshes. [Older accounts need to sign in again](accounts.md#sign-in-again).
-- OpenUsage runs `agy usage --json` at sign-in and when you refresh manually. Press **⌘R** or choose
-  **Refresh** on the account. The last reading stays visible between refreshes. See
-  [Google’s guidance on polling](https://github.com/google-antigravity/antigravity-cli/issues/2053#issuecomment-7276575602).
+  refreshes, and OpenUsage deletes the CLI's older logs before each run.
+  [Older accounts need to sign in again](accounts.md#sign-in-again).
+- OpenUsage runs `agy usage --json` at sign-in, every 5 minutes, and on **⌘R**. The last reading
+  stays visible between refreshes.
 - Gemini and Other (Claude and GPT) each have five-hour and weekly limits when reported. Argon Weekly appears
   only when Google reports a separate allowance. An unused window can have no reset time.
+
+## Capy
+
+- Create a `read_only` service user and its key in Capy's **Settings → API**, give it access to the whole
+  organization, and paste the key when you add Capy in Accounts. The account is named after the key's
+  organization.
+- **Credits**, **Reviews** (review credits), and **Minutes** (machine minutes) show what's left of each grant
+  and when it resets. Each allowance has its own reset. A balance with no grant shows its amount, and an
+  unlimited one shows Unlimited. **Credits** shows the dollars left in the menu bar.
+- **Today**, **Yesterday**, and **Last 30 Days** show the API value of all usage and its tokens: what Capy
+  billed plus the estimated value of usage through connected subscriptions and your own API keys. Days start at
+  00:00 UTC. Last 30 Days includes today. Recent totals can change as usage settles. Tokens count input and
+  output once, including cached input.
+- Hover a day row for its top models by API value or tokens, and its tokens by kind. Machine time and Capy's
+  token fee are not models.
+- The right-click menu adds a **Usage Dashboard** link.
 
 ## Copilot
 
@@ -149,6 +170,8 @@ How the history is read:
 - A GHE.com sign-in checks your Copilot seat once and isn't added without one. The account shows its
   domain on the dashboard and **Signed in at** its domain on its page. **Sign In Again…** keeps the
   domain.
+- The sign-in goes only to github.com or a GHE.com domain. An account whose saved domain is anything
+  else isn't read; remove it and add it again.
 - Extra Usage hides when the plan doesn't allow it.
 
 To see an organization's billing, add it as its own account. Choose Copilot, then **Organization
@@ -237,6 +260,32 @@ day. It has no Balance, and its Yesterday and Prior 30 Days read $0. A daily, we
 limit resets at midnight UTC, and weeks start on Monday.
 
 The right-click menu adds a **Credits** link.
+
+## Vercel
+
+- Sign in with a Vercel device code, the sign-in fx uses. Token Pass belongs to a team, so OpenUsage
+  checks up to 20 teams, four at a time. It checks your default team first, even if it is missing
+  from the first 100 listed. Teams requiring renewed SAML or MFA are skipped. If your default team
+  has no pass, OpenUsage picks the first listed team with one. It uses the team name when available
+  and the team ID otherwise. If the default team lookup fails, retry sign-in. OpenUsage won’t
+  select another team while your default is unknown. If a team needs renewed SAML or MFA and no
+  accessible team has a pass, use that team’s AI Gateway API key.
+- To track a different team, choose **Use an API Key** and paste an AI Gateway API key created on that
+  team. To change the key, choose **Replace API Key…** on the account's page.
+- **Session** is the 5-hour window of Token Pass ($5 per month). The window starts with your first
+  featured-model request, so a window no request has opened shows no reset. Token Pass Plus has no
+  window, so it has no Session row. The badge says **Token Pass Plus** only when there is no
+  window and monthly credit remains. Otherwise it says **Token Pass**. Session hides once the month's credit is used up.
+- **Monthly** is how much of this billing period's Token Pass credit is used, and when it resets. A
+  prorated first month is measured against its own, smaller grant. If either monthly amount is
+  unavailable, the other reported metrics still appear. Vercel supplies the reset date
+  without the start date, so Monthly has no pace projection, Burning Fast alert or Use It or Lose It alert.
+- **Extra Usage** is the team's AI Gateway credits balance. Standard keys and sign-ins spend it once
+  Token Pass runs out; a Token Pass-only key never does.
+- A team without a Token Pass shows an error that says so. A malformed response is treated as a failed check.
+- Sign-in says none of your teams has a Token Pass only when Vercel confirms it for every team. If Vercel
+  denies access to a team, or a team can't be checked, the error says that instead.
+- The right-click menu adds a **Usage Dashboard** link to the Token Pass tab.
 
 ## Z.ai
 

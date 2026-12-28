@@ -11,32 +11,34 @@ struct AccountDetailView: View {
 
     @State private var removalError: String?
     @State private var keyAccountID: String?
+    @State private var checkedAccountID: String?
 
     var body: some View {
         if let provider = layout.provider(id: providerID) {
             VStack(alignment: .leading, spacing: PanelMetrics.sectionSpacing) {
                 if let host = provider.hubHost {
                     metricsCard
+                    enabledRow
                     infoRow(icon: CLIProxyHub.markID, String(localized: "Managed by \(host)"))
                 } else {
                     let problem = dataStore.problem(for: providerID)
-                    if let problem {
+                    if provider.isEnabled, let problem {
                         ProblemCard(message: problem)
                     }
                     let account = container.accounts.account(cardID: providerID)
-                    if account?.authMethod == .oauth, problem != nil || keyAccountID == providerID {
+                    if provider.isEnabled, account?.authMethod == .oauth,
+                       account?.kind != .vercel || (checkedAccountID == providerID && keyAccountID != providerID),
+                       problem != nil || keyAccountID == providerID {
                         signInAgainRow
                     }
                     metricsCard
-                    if provider.kind == .antigravity, !provider.needsAntigravitySignIn {
-                        infoRow(icon: provider.icon, String(localized: "Choose Refresh or press ⌘R."))
-                    }
+                    enabledRow
                     if let domain = provider.domain {
                         infoRow(icon: provider.icon, String(localized: "Signed in at \(domain)"))
                     }
                     VStack(spacing: 0) {
                         if let account, let field = replacedField(account) {
-                            ReplaceKeyRow(field: field) { try await container.replaceKey($0, for: providerID) }
+                            ReplaceValueRow(field: field) { try await container.replaceKey($0, for: providerID) }
                         }
                         RemovalRow(
                             title: "Remove Account…",
@@ -57,10 +59,31 @@ struct AccountDetailView: View {
                 let usesKey = await container.signsInWithKey(providerID)
                 guard !Task.isCancelled else { return }
                 keyAccountID = usesKey ? providerID : nil
+                checkedAccountID = providerID
             }
         } else {
             EmptyView()
         }
+    }
+
+    private var enabledRow: some View {
+        HStack(spacing: 10) {
+            Text("Enabled")
+            Spacer(minLength: 8)
+            Toggle("Enabled", isOn: Binding(
+                get: { layout.provider(id: providerID)?.isEnabled ?? true },
+                set: { enabled in
+                    guard let account = container.accounts.account(cardID: providerID) else { return }
+                    container.accounts.setEnabled(enabled, for: account.id)
+                }
+            ))
+            .labelsHidden()
+            .toggleStyle(.switch)
+            .controlSize(.small)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, PanelMetrics.controlRowPadding)
+        .cardSurface()
     }
 
     @ViewBuilder
@@ -231,12 +254,14 @@ struct AccountMetricRow<Grip: View>: View {
     }
 }
 
-/// Replaces a key in place: the new key is kept only once `commit` accepts it.
-struct ReplaceKeyRow: View {
+/// Replaces a key, or changes a hub's address, in place: what's typed is kept only once `commit` accepts it.
+struct ReplaceValueRow: View {
     let field: String
+    /// The value to edit, shown as it is typed. Nil for a key, which is typed anew and never shown.
+    var current: String?
     let commit: @MainActor (String) async throws -> Void
     @State private var isEditing = false
-    @State private var key = ""
+    @State private var value = ""
     @State private var isSaving = false
     @State private var errorMessage: String?
     @FocusState private var isFocused: Bool
@@ -247,9 +272,10 @@ struct ReplaceKeyRow: View {
 
     private var replaceButton: some View {
         Button {
+            value = current ?? ""
             isEditing = true
         } label: {
-            Text("Replace \(field)…")
+            Text(current == nil ? "Replace \(field)…" : "Change \(field)…")
                 .foregroundStyle(.tint)
                 .actionRowLabel()
         }
@@ -258,7 +284,7 @@ struct ReplaceKeyRow: View {
 
     private var editor: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SecureField(field, text: $key, prompt: Text("New \(field)"))
+            input
                 .textFieldStyle(.roundedBorder)
                 .focused($isFocused)
                 .onSubmit(save)
@@ -283,8 +309,16 @@ struct ReplaceKeyRow: View {
         .padding(12)
     }
 
+    @ViewBuilder private var input: some View {
+        if current == nil {
+            SecureField(field, text: $value, prompt: Text("New \(field)"))
+        } else {
+            TextField(field, text: $value, prompt: Text("New \(field)"))
+        }
+    }
+
     private var canSave: Bool {
-        !isSaving && !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !isSaving && !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private func save() {
@@ -293,7 +327,7 @@ struct ReplaceKeyRow: View {
         errorMessage = nil
         Task {
             do {
-                try await commit(key)
+                try await commit(value)
                 close()
             } catch {
                 errorMessage = error.localizedDescription
@@ -304,7 +338,7 @@ struct ReplaceKeyRow: View {
 
     private func close() {
         isEditing = false
-        key = ""
+        value = ""
         errorMessage = nil
     }
 }

@@ -140,6 +140,10 @@ final class AddAccountFlow {
     /// Starts once the sheet shows: creating a flow must not open a browser.
     func startSigningInAgain() {
         guard isSigningInAgain, prompt == nil, !isWorking else { return }
+        guard !isEnteringDomain else {
+            AppLog.error(LogTag.auth("copilot"), "the account's saved domain is not a GHE.com address; not signing in there")
+            return fail(String(localized: GitHubDomain.invalidSavedMessage))
+        }
         signIn()
     }
 
@@ -205,9 +209,14 @@ final class AddAccountFlow {
         isWorking = true
         let organization = method == .organizationToken ? self.organization.trimmed : nil
         let gitHubDomain = gitHubDomain
-        let login = login(kind, method, organization ?? "", gitHubDomain ?? .github)
+        let providerLogin = login(kind, method, organization ?? "", gitHubDomain ?? .github)
         task = Task {
             do {
+                var login = providerLogin
+                if var vercel = login as? VercelLogin, let account = accountSignedInAgain {
+                    vercel.savedTeamID = try VercelLogin.savedTeam(in: store.credential(for: account.id))
+                    login = vercel
+                }
                 let result = try await login.login(
                     prompt: { prompt in await self.show(prompt) },
                     pastedCode: input

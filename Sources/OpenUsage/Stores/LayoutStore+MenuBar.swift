@@ -35,9 +35,11 @@ extension LayoutStore {
         case .claude, .codex, .muse, .zai: ["session", "weekly"]
         case .antigravity: ["geminiPro", "geminiWeekly"]
         case .amp: ["agent", "orbHours"]
+        case .capy: ["credits"]
         case .devin: ["weekly", "extra"]
         case .opencodeGo: ["session", "weekly", "monthly"]
         case .deepseek, .openrouter: ["balance"]
+        case .vercel: ["session", "monthly"]
         case .cursor, .copilot, .grok, .ollama: []
         }
         let matches = candidates.filter { preferred.contains($0.descriptor.key) }
