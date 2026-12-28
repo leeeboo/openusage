@@ -13,6 +13,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case cursor
     case amp
     case antigravity
+    case capy
     case copilot
     case deepseek
     case devin
@@ -21,9 +22,8 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case ollama
     case opencodeGo = "opencode"
     case openrouter
+    case vercel
     case zai
-
-    var refreshesAutomatically: Bool { self != .antigravity }
 
     var displayName: String {
         switch self {
@@ -32,6 +32,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .cursor: "Grok Build"
         case .amp: "Amp"
         case .antigravity: "Antigravity"
+        case .capy: "Capy"
         case .copilot: "Copilot"
         case .deepseek: "DeepSeek"
         case .devin: "Devin"
@@ -40,6 +41,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .ollama: "Ollama"
         case .opencodeGo: "OpenCode"
         case .openrouter: "OpenRouter"
+        case .vercel: "Vercel"
         case .zai: "Z.ai"
         }
     }
@@ -75,6 +77,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
                        .init(label: "Usage Dashboard", url: URL(string: "https://www.cursor.com/dashboard")!)]
         case .amp: [.init(label: "Usage Dashboard", url: URL(string: "https://ampcode.com/settings")!)]
         case .antigravity: []
+        case .capy: [.init(label: "Usage Dashboard", url: URL(string: "https://capy.ai/settings/org/usage")!)]
         case .copilot: [.init(label: "Status Page", url: URL(string: "https://www.githubstatus.com/")!),
                         .init(label: "Usage Dashboard", url: URL(string: "https://github.com/settings/billing")!)]
         case .deepseek: [.init(label: "Status Page", url: URL(string: "https://status.deepseek.com/")!),
@@ -90,6 +93,8 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .openrouter: [.init(label: "Status Page", url: URL(string: "https://status.openrouter.ai/")!),
                            .init(label: "Usage Dashboard", url: URL(string: "https://openrouter.ai/activity")!),
                            .init(label: "Credits", url: URL(string: "https://openrouter.ai/settings/credits")!)]
+        case .vercel: [.init(label: "Status Page", url: URL(string: "https://www.vercel-status.com/")!),
+                       .init(label: "Usage Dashboard", url: VercelUsageClient.tokenPassPage)]
         case .zai: [.init(label: "Usage Dashboard", url: URL(string: "https://z.ai/manage-apikey/coding-plan/personal/my-plan")!),
                     .init(label: "API Keys", url: URL(string: "https://z.ai/manage-apikey/apikey-list")!)]
         }
@@ -98,11 +103,13 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     var authMethods: [ProviderAuthMethod] {
         switch self {
         case .claude, .codex, .cursor, .amp, .antigravity, .devin, .grok, .muse: [.oauth]
+        case .capy: [.apiKey(keyPage: URL(string: "https://capy.ai/settings/api")!)]
         case .copilot: [.oauth, .organizationToken]
         case .deepseek: [.apiKey(keyPage: URL(string: "https://platform.deepseek.com/api_keys")!)]
         case .ollama: [.apiKey(keyPage: URL(string: "https://ollama.com/settings/keys")!)]
         case .opencodeGo: [.oauth, .apiKey(keyPage: URL(string: "https://opencode.ai/console")!)]
         case .openrouter: [.apiKey(keyPage: URL(string: "https://openrouter.ai/settings/management-keys")!)]
+        case .vercel: [.oauth, .apiKey(keyPage: VercelUsageClient.apiKeysPage)]
         case .zai: [.apiKey(keyPage: URL(string: "https://z.ai/manage-apikey/apikey-list")!)]
         }
     }
@@ -123,8 +130,10 @@ struct Account: Codable, Identifiable, Hashable, Sendable {
     var hub: HubLink?
     var antigravityProfile: AntigravityProfile?
     let addedAt: Date
+    /// A disabled account keeps its place, name, settings, and sign-in, but isn't refreshed or shown.
+    var isEnabled = true
 
-    /// Sign In Again always uses the Console for OpenCode, even when the saved credential is a Go key.
+    /// OpenCode supports switching from a key to Console sign-in. Vercel key accounts only replace the key.
     var authMethod: ProviderAuthMethod {
         organization != nil ? .organizationToken : kind.authMethods[0]
     }
@@ -144,6 +153,23 @@ struct Account: Codable, Identifiable, Hashable, Sendable {
         self.domain = domain
         self.hub = hub
         self.addedAt = addedAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, kind, label, organization, domain, hub, antigravityProfile, addedAt, isEnabled
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        kind = try container.decode(ProviderKind.self, forKey: .kind)
+        label = try container.decode(String.self, forKey: .label)
+        organization = try container.decodeIfPresent(String.self, forKey: .organization)
+        domain = try container.decodeIfPresent(String.self, forKey: .domain)
+        hub = try container.decodeIfPresent(HubLink.self, forKey: .hub)
+        antigravityProfile = try container.decodeIfPresent(AntigravityProfile.self, forKey: .antigravityProfile)
+        addedAt = try container.decode(Date.self, forKey: .addedAt)
+        isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
     }
 }
 

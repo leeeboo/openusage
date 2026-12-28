@@ -119,6 +119,13 @@ final class AccountStore {
         didChange?()
     }
 
+    func setEnabled(_ enabled: Bool, for id: UUID) {
+        guard let index = accounts.firstIndex(where: { $0.id == id }), accounts[index].isEnabled != enabled else { return }
+        accounts[index].isEnabled = enabled
+        persist()
+        didChange?()
+    }
+
     func remove(_ id: UUID) throws {
         guard let accountIndex = accounts.firstIndex(where: { $0.id == id }) else { return }
         do {
@@ -216,6 +223,17 @@ final class AccountStore {
     func replaceHubKey(_ key: String, for hubID: UUID) throws {
         guard let hub = hubs.first(where: { $0.id == hubID }) else { return }
         try hubKeys.save(HubKey(key: key, url: hub.url), for: hubID)
+    }
+
+    /// Points a hub and its accounts at the address it moved to, and binds its key to that address.
+    func moveHub(_ hubID: UUID, to url: URL, key: String) throws {
+        guard let index = hubs.firstIndex(where: { $0.id == hubID }) else { return }
+        try hubKeys.save(HubKey(key: key, url: url), for: hubID)
+        hubs[index].url = url
+        for index in accounts.indices where accounts[index].hub?.hubID == hubID { accounts[index].hub?.hubURL = url }
+        persistHubs()
+        persist()
+        didChange?()
     }
 
     /// Removes a hub together with every account mirrored from it, including those this build cannot

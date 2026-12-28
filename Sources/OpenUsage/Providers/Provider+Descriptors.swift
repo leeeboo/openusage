@@ -58,6 +58,17 @@ extension Provider {
                 percent(metric.key, metric.title, metricLabel: metric.label, exportKey: metric.exportKey,
                         periodDurationMs: metric.window.periodMs, startsOnFirstUse: metric.window == .session)
             }
+        case .capy:
+            [
+                metric("credits", "Credits", export: .init("credits", kind: .balance, unit: "usd", source: .progressOrValue(kind: .dollars))),
+                metric("reviewCredits", "Reviews", kind: .count,
+                       export: .init("reviewCredits", kind: .balance, unit: "credits", source: .progressOrValue(kind: .count))),
+                metric("machineMinutes", "Minutes", kind: .count,
+                       export: .init("machineMinutes", kind: .balance, unit: "minutes", source: .progressOrValue(kind: .count))),
+                history("today", .window(.today, .spend, then: .tokens)),
+                history("yesterday", .window(.yesterday, .spend, then: .tokens)),
+                history("last30", .window(.lastDays(30), .spend, then: .tokens))
+            ]
         case .copilot where organization != nil:
             [
                 metric("orgCredits", "Org Credits",
@@ -127,6 +138,13 @@ extension Provider {
                 metric("keyLimit", "Key Limit", limit: 100, export: .init("keyLimit", unit: "usd")),
                 metric("budget", "Budget", limit: 100),
                 metric("freeRequests", "Free Requests", kind: .count, limit: 50)
+            ]
+        case .vercel:
+            [
+                percent("session", "Session", startsOnFirstUse: true),
+                percent("monthly", "Monthly"),
+                metric("credits", "Extra Usage", metricLabel: "AI Gateway Credits", valueWord: "left",
+                       export: .init("credits", kind: .balance, unit: "usd", source: .value(kind: .dollars)))
             ]
         case .zai:
             [

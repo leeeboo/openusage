@@ -20,7 +20,9 @@ The default is **3**. Session and Weekly from the same account count as one.
 
 OpenUsage takes the first accounts in All Usage order with readings to show, after
 applying **Show Priority Only**. To show an account first, drag it higher in
-**Customize**. If space is tight, fewer readings may appear. Your choices stay checked.
+**Customize**. If space is tight, OpenUsage keeps the first readings that fit. If adding
+more crowds the item out, it keeps the shorter list until there’s more room or the
+readings change. Your choices stay checked.
 
 ## Show Priority Only
 
@@ -43,6 +45,7 @@ If Claude reports only Weekly, it appears on its own. If Session becomes availab
 | Claude, ChatGPT, Muse Code, Z.ai | Session and Weekly |
 | Antigravity | Gemini 5h and Gemini Weekly |
 | Amp | Agent Usage and Orb Hours |
+| Capy | Credits in dollars left, even when the dashboard shows Used |
 | Copilot | Credits for individuals, Org Credits for organizations |
 | Devin | Weekly and Extra Usage |
 | Grok | Weekly |
@@ -50,6 +53,7 @@ If Claude reports only Weekly, it appears on its own. If Session becomes availab
 | Ollama | First available of Session, Weekly, Monthly, or Extra Usage |
 | OpenCode | Session, Weekly, and Monthly |
 | OpenRouter | Balance |
+| Vercel | Session and Monthly |
 
 If none of these readings are available, OpenUsage shows the first available limit or
 balance in the provider’s usual order. You can also select history and reset counts.

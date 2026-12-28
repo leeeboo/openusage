@@ -8,6 +8,7 @@ on the dashboard.
 1. Click **Add New Account**.
 2. Pick a provider.
    - **OpenCode** offers **Sign In with OpenCode** (Console device code) or **Use an API Key** (Go key).
+   - **Vercel** offers **Sign In with Vercel** (device code) or **Use an API Key** (AI Gateway key).
    - **Copilot** offers **Sign In with GitHub** (your own seat) or **Organization Billing** (an
      organization's credits and spend). For GitHub, leave the domain blank for github.com or enter
      your company's GHE.com address.
@@ -41,6 +42,15 @@ To add the logins of a CLIProxyAPI server, click **CLIProxyAPI** at the bottom o
 Click the name on the account's page, double-click it on the dashboard, or choose **Rename** from
 its right-click menu. Return saves and Esc cancels.
 
+## Disable an account
+
+Turn off **Enabled** on the account's page to pause an account without removing it. A disabled
+account keeps its name, place, metric settings, menu bar choices, and sign-in. It isn't refreshed and
+is left out of All Usage, Priority, the menu bar, notifications, and the [command line](cli.md). It
+shows **Disabled** in the Accounts list. Turn **Enabled** back on to show it again. It refreshes
+unless the [provider asked it to wait](refreshing.md#when-a-fetch-fails).
+For an account from a CLIProxyAPI hub, disabling it here hides it without changing the login on the hub.
+
 ## Hide and order metrics
 
 Use the switches and drag handles on an account’s page to hide or reorder metrics. To choose
@@ -70,5 +80,7 @@ If you added Antigravity directly in an older version, use **Sign In Again…** 
 its old Keychain item. To use an Antigravity login from a hub, add it directly in Accounts.
 
 When a sign-in expires, click **Sign In Again…** on the account's page. The account keeps its
-name, place, and settings. A Copilot account on GHE.com signs in again at its own domain. In
+name, place, and settings. Vercel device sign-in keeps the original team even if your default
+team has changed. If the saved team is missing, add the account again. For Vercel key accounts,
+use **Replace API Key…** instead. A Copilot account on GHE.com signs in again at its own domain. In
 Priority, **Fix** on an account under **Needs Attention** opens that page.
