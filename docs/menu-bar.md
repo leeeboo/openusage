@@ -47,10 +47,12 @@ If Claude reports only Weekly, it appears on its own. If Session becomes availab
 | Amp | Agent Usage and Orb Hours |
 | Capy | Credits in dollars left, even when the dashboard shows Used |
 | Copilot | Credits for individuals, Org Credits for organizations |
+| DeepSeek | Balance |
 | Devin | Weekly and Extra Usage |
 | Grok | Weekly |
 | Grok Build | Total Usage |
 | Ollama | First available of Session, Weekly, Monthly, or Extra Usage |
+| OpenAI API | Monthly Limit, when the organization has one |
 | OpenCode | Session, Weekly, and Monthly |
 | OpenRouter | Balance |
 | Vercel | Session and Monthly |

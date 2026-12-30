@@ -46,6 +46,7 @@ The app updates itself with signed, notarized [Sparkle](docs/updates.md) updates
 - **[Grok](docs/providers.md#grok)**: weekly limit, extra usage
 - **[Muse Code](docs/providers.md#muse-code)**: session, weekly
 - **[Ollama](docs/providers.md#ollama)**: session, weekly, monthly, extra usage, daily usage and tokens
+- **[OpenAI API](docs/providers.md#openai-api)**: spend, monthly spend limit
 - **[OpenCode](docs/providers.md#opencode)**: session, weekly, monthly via Console sign-in or a Go API key
 - **[OpenRouter](docs/providers.md#openrouter)**: balance, spend, key limit, budget
 - **[Vercel](docs/providers.md#vercel)**: Token Pass monthly usage, 5-hour window and AI Gateway balance

@@ -21,6 +21,7 @@ How each provider signs in and what its card shows.
 | Grok | Device code (xAI) | Weekly, Extra Usage |
 | Muse Code | Device code (Meta) | Session, Weekly |
 | Ollama | API key | Session, Weekly, Monthly, Extra Usage, Today, Yesterday, Last 30 Days, Requests |
+| OpenAI API | Admin API key | This Month, Today, Yesterday, Last 30 Days, Monthly Limit |
 | OpenCode | Device code (OpenCode Console) or Go API key | Session, Weekly, Monthly |
 | OpenRouter | Management API key, or a standard API key | Balance, Today, Yesterday, This Week, This Month, Prior 30 Days, Key Limit, Budget, Free Requests |
 | Vercel | Device code (Vercel), or an AI Gateway API key | Session, Monthly, Extra Usage |
@@ -227,6 +228,20 @@ counts the last 30 days. A legacy plan reports only requests, so its card shows 
 
 The card reads all 30 days after a launch, then today and yesterday once an hour, at the start of a
 UTC day, and on ⌘R.
+
+## OpenAI API
+
+This is pay-as-you-go API usage. Your ChatGPT plan's limits are on the [ChatGPT](#chatgpt) card.
+
+- Paste an **Admin** key from
+  [platform.openai.com/settings/organization/admin-keys](https://platform.openai.com/settings/organization/admin-keys).
+  Only an organization owner can create one. Usage read access is enough. A project key can't read costs.
+- This Month, Today, Yesterday, and Last 30 Days show what the whole organization spent, by UTC day. OpenAI
+  can take a while to report the latest usage.
+- **Monthly Limit** compares this month's spend with the organization's hard spend limit. It hides when
+  there is no limit, or when the key can't read it.
+- OpenAI has no API for the prepaid credit balance, so the card doesn't show one. The right-click menu adds a
+  **Billing** link to see it.
 
 ## OpenCode
 

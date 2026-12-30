@@ -120,6 +120,14 @@ extension Provider {
                 history("last30", .window(.lastDays(30), .usageValue, then: .tokens)),
                 history("requests", title: "Requests", .measure(.requests, over: .lastDays(30)))
             ]
+        case .openai:
+            [
+                history("month", .window(.thisMonth, .spend)),
+                history("today", .window(.today, .spend)),
+                history("yesterday", .window(.yesterday, .spend)),
+                history("last30", .window(.lastDays(30), .spend)),
+                metric("monthlyLimit", "Monthly Limit", limit: 100, export: .init("monthlyLimit", unit: "usd"))
+            ]
         case .opencodeGo:
             [
                 percent("session", "Session", startsOnFirstUse: true),

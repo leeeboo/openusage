@@ -20,6 +20,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case grok
     case muse
     case ollama
+    case openai
     case opencodeGo = "opencode"
     case openrouter
     case vercel
@@ -39,6 +40,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .grok: "Grok"
         case .muse: "Muse Code"
         case .ollama: "Ollama"
+        case .openai: "OpenAI API"
         case .opencodeGo: "OpenCode"
         case .openrouter: "OpenRouter"
         case .vercel: "Vercel"
@@ -88,6 +90,9 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .muse: [.init(label: "Usage Dashboard", url: URL(string: "https://dev.meta.ai/usage")!)]
         case .ollama: [.init(label: "Usage Dashboard", url: URL(string: "https://ollama.com/settings")!),
                        .init(label: "API Keys", url: URL(string: "https://ollama.com/settings/keys")!)]
+        case .openai: [.init(label: "Status Page", url: URL(string: "https://status.openai.com/")!),
+                       .init(label: "Usage Dashboard", url: URL(string: "https://platform.openai.com/settings/organization/usage")!),
+                       .init(label: "Billing", url: URL(string: "https://platform.openai.com/settings/organization/billing/overview")!)]
         case .opencodeGo: [.init(label: "Status Page", url: URL(string: "https://status.opencode.ai/")!),
                            .init(label: "Usage Dashboard", url: URL(string: "https://opencode.ai/console")!)]
         case .openrouter: [.init(label: "Status Page", url: URL(string: "https://status.openrouter.ai/")!),
@@ -107,6 +112,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .copilot: [.oauth, .organizationToken]
         case .deepseek: [.apiKey(keyPage: URL(string: "https://platform.deepseek.com/api_keys")!)]
         case .ollama: [.apiKey(keyPage: URL(string: "https://ollama.com/settings/keys")!)]
+        case .openai: [.apiKey(keyPage: URL(string: "https://platform.openai.com/settings/organization/admin-keys")!)]
         case .opencodeGo: [.oauth, .apiKey(keyPage: URL(string: "https://opencode.ai/console")!)]
         case .openrouter: [.apiKey(keyPage: URL(string: "https://openrouter.ai/settings/management-keys")!)]
         case .vercel: [.oauth, .apiKey(keyPage: VercelUsageClient.apiKeysPage)]

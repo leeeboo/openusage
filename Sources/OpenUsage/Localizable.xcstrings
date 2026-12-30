@@ -567,6 +567,16 @@
         }
       }
     },
+    "Billing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账单"
+          }
+        }
+      }
+    },
     "BYOK" : {
       "shouldTranslate" : false
     },
@@ -1902,6 +1912,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每月"
+          }
+        }
+      }
+    },
+    "Monthly Limit" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月上限"
           }
         }
       }
@@ -3698,6 +3718,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此 Copilot 账户保存的域名不是 GHE.com 地址。请移除该账户后重新添加。"
+          }
+        }
+      }
+    },
+    "This key can’t read OpenAI API costs. It needs to be an Admin key that can read usage." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥无法读取 OpenAI API 费用。请使用能读取用量的管理员密钥（Admin key）。"
           }
         }
       }

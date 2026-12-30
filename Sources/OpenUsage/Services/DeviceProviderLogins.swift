@@ -266,7 +266,7 @@ enum ProviderLoginCatalog {
         case .muse: MuseLogin()
         case .opencodeGo where method == .oauth: OpenCodeLogin()
         case .vercel where method == .oauth: VercelLogin()
-        case .capy, .deepseek, .ollama, .opencodeGo, .openrouter, .vercel, .zai: APIKeyLogin(kind: kind)
+        case .capy, .deepseek, .ollama, .openai, .opencodeGo, .openrouter, .vercel, .zai: APIKeyLogin(kind: kind)
         }
     }
 }

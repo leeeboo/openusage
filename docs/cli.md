@@ -125,6 +125,7 @@ account's right-click menu.
 | Grok | `grok` | `weekly` |
 | Muse Code | `muse` | `session`, `weekly` |
 | Ollama | `ollama` | `session`, `weekly`, `monthly`, `purchasedCredits` |
+| OpenAI API | `openai` | `monthlyLimit` |
 | OpenCode | `opencode` | `session`, `weekly`, `monthly` |
 | OpenRouter | `openrouter` | `balance`, `keyLimit` |
 | Vercel | `vercel` | `session`, `monthly`, `credits` |
