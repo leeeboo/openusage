@@ -25,7 +25,7 @@ enum OpenAIUsageMapper {
     /// One page of `/organization/costs`: a bucket per UTC day, whose results are empty on a day that cost
     /// nothing. `next` is the following page's cursor.
     static func costsPage(_ body: Data) throws -> (days: [Date: UsageDay], next: String?) {
-        guard let object = ProviderParse.jsonObject(body), let buckets = object["data"] as? [[String: Any]] else {
+        guard let object = ProviderParse.jsonObject(readable(body)), let buckets = object["data"] as? [[String: Any]] else {
             throw ProviderError.invalidResponse
         }
         var days: [Date: UsageDay] = [:]
@@ -39,6 +39,13 @@ enum OpenAIUsageMapper {
         guard object["has_more"] as? Bool == true else { return (days, nil) }
         guard let next = object["next_page"] as? String, !next.isEmpty else { throw ProviderError.invalidResponse }
         return (days, next)
+    }
+
+    /// OpenAI can write a zero amount as `0E-6176`, whose exponent makes `JSONSerialization` reject the
+    /// whole body, so those zeros become `0`.
+    private static func readable(_ body: Data) -> Data {
+        Data(String(decoding: body, as: UTF8.self)
+            .replacing(/("value"\s*:\s*)-?0(?:\.0+)?[eE][+\-]?\d+/) { String($0.output.1) + "0" }.utf8)
     }
 
     /// The limit OpenAI reports in cents.

@@ -78,6 +78,17 @@ final class OpenAIProviderTests: XCTestCase {
         XCTAssertEqual(failed.failure?.message, ProviderError.requestFailed(503).localizedDescription)
     }
 
+    func testAZeroWithAHugeExponentReadsAsZero() async throws {
+        let costs = page([try bucket("2026-12-30", "0E-6176"), try bucket("2026-12-31", "1.25", "-0.00E-6176", "2.5E-1")])
+        XCTAssertNil(try? JSONSerialization.jsonObject(with: Data(costs.utf8)), "Foundation reads it now, so the workaround can go")
+        let (result, _) = try await read(at: try date("2026-12-31T04:00:00Z")) {
+            $0.url.path().hasSuffix("costs") ? .json(costs) : .status(404)
+        }
+        let snapshot = try result.get()
+        XCTAssertEqual(spend(snapshot, "Today"), 1.5)
+        XCTAssertEqual(spend(snapshot, "Yesterday"), 0)
+    }
+
     func testAnEmptyReportYieldsNoLines() async throws {
         let (result, _) = try await read(at: try date("2026-12-31T04:00:00Z")) { [limit] in
             $0.url.path().hasSuffix("costs") ? .json(#"{"object":"page","data":[],"has_more":false}"#) : .json(limit)
